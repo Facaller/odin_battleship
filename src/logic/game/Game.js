@@ -129,7 +129,10 @@ export class Controller {
         if (this.checkWinCondition()) return;
         
         this.nextTurn();
-        this.playAiTurn();
+        
+        if (this.gameState.enableAi === true) {
+            this.playAiTurn();
+        }
         return true;
     }
 
