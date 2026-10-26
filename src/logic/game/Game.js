@@ -103,11 +103,22 @@ export class Controller {
 
         const placed = this.gameState.turn.initialiseShip(x, y);
         if (!placed) return false;
-        
         console.log('ship set successfully');
+
+        this.createAiFleetAfterPlayerFleet();
+
         return  true;
     }
 
+    createAiFleetAfterPlayerFleet () {
+        if (this.gameState.enableAi === false) return;
+
+        if (this.checkFleet()) {
+            this.nextTurn();
+            this.createPlayerFleet();
+        }
+    }
+//need to create a method that coordinates starting the game after fleets are deployed
     createPlayerFleet () {
         if (this.gameState.status !== "strategy") return false;
 
