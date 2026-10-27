@@ -19,6 +19,10 @@ export class Controller {
         this.gameState.status = status;
     }
 
+    setTurn (player) {
+        this.gameState.turn = player;
+    }
+
     nextTurn () {
         this.gameState.turn = 
         this.gameState.turn === this.player1 ? this.player2 : this.player1
@@ -114,11 +118,12 @@ export class Controller {
         if (this.gameState.enableAi === false) return;
 
         if (this.checkFleet()) {
-            this.nextTurn();
+            this.setTurn(this.player2);
             this.createPlayerFleet();
         }
     }
-//need to create a method that coordinates starting the game after fleets are deployed
+// need to create a method that coordinates starting the game 
+// after fleets are deployed
     createPlayerFleet () {
         if (this.gameState.status !== "strategy") return false;
 
@@ -128,6 +133,17 @@ export class Controller {
 
     checkFleet () {
         return this.gameState.turn.isFleetReady();
+    }
+// can switch turns if first fleet is set but then still return false
+// needs to reliably check and then start turns where it was originally
+    checkBothFleets () {
+        if (!this.checkFleet()) return false;
+
+        this.nextTurn();
+
+        if (!this.checkFleet()) return false;
+        
+        return true;
     }
 
     playTurn (x, y) {
