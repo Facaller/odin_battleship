@@ -137,13 +137,8 @@ export class Controller {
 // can switch turns if first fleet is set but then still return false
 // needs to reliably check and then start turns where it was originally
     checkBothFleets () {
-        if (!this.checkFleet()) return false;
-
-        this.nextTurn();
-
-        if (!this.checkFleet()) return false;
-        
-        return true;
+        return this.player1.isFleetReady() &&
+                this.player2.isFleetReady();
     }
 
     playTurn (x, y) {
