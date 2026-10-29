@@ -88,14 +88,12 @@ export class Controller {
     }
 
     startGame () {
-        if (this.gameState.status !== "strategy") return false;
-        if (!this.gameState.turn.isFleetReady()) return false;
+        if (this.gameState.status !== "strategy" &&
+            this.checkBothFleets()
+        ) return false;
 
-        if (this.gameState.status === "strategy" && 
-            this.gameState.turn.isFleetReady()) {
-            this.changeStatus("playing");
-            return true;
-        }
+        this.setTurn(this.player1);
+        return true;
     }
 // take start game out here. new idea:
 // check fleet after every placement
@@ -127,8 +125,13 @@ export class Controller {
     createPlayerFleet () {
         if (this.gameState.status !== "strategy") return false;
 
-        const placed = this.gameState.turn.initialiseFleet();
-        if (!placed) return false;
+        if (this.gameState.enableAi === true) {
+            this.player1.initialiseFleet();
+            this.player2.initialiseFleet();
+            return true;
+        } else {
+            return this.gameState.turn.initialiseFleet();
+        }
     }
 
     checkFleet () {
