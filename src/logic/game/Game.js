@@ -81,15 +81,19 @@ export class Controller {
 
     handleBoardClicks (x, y) {
         if (this.gameState.status === "strategy") {
-            return this.setShip(x, y);
+            const result = this.setShip(x, y);
+            if (result) {
+                this.startGame();
+            }
+            return result;
         } else if (this.gameState.status === "playing") {
             return this.playTurn(x, y);
         }
     }
 
     startGame () {
-        if (this.gameState.status !== "strategy" &&
-            this.checkBothFleets()
+        if (this.gameState.status !== "strategy" ||
+            !this.checkBothFleets()
         ) return false;
 
         this.setTurn(this.player1);
