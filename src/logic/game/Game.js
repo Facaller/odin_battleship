@@ -97,6 +97,7 @@ export class Controller {
         ) return false;
 
         this.setTurn(this.player1);
+        console.log('it worked!')
         return true;
     }
 // take start game out here. new idea:
@@ -128,13 +129,17 @@ export class Controller {
 // after fleets are deployed
     createPlayerFleet () {
         if (this.gameState.status !== "strategy") return false;
+        if (this.checkBothFleets()) return false;
 
         if (this.gameState.enableAi === true) {
             this.player1.initialiseFleet();
             this.player2.initialiseFleet();
+            this.startGame();
             return true;
         } else {
-            return this.gameState.turn.initialiseFleet();
+            this.gameState.turn.initialiseFleet();
+            this.startGame();
+            return true;
         }
     }
 
