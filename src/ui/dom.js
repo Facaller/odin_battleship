@@ -151,7 +151,6 @@ export class Handler {
         const start = this.elements.startBtn;
         start.addEventListener('click', () => {
             this.gameStart();
-            console.log('this works');
         });
 
         const reset = this.elements.resetBtn;

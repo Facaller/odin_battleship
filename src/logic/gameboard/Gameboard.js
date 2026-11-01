@@ -16,7 +16,7 @@ export class GameBoard {
             }))
         );
     }
-//need to add creation method here and filter all the way up
+
     validateCoords (x, y) {
         if (x >= this.rows || x < 0) return false;
         if (y >= this.cols || y < 0) return false;

@@ -14,9 +14,15 @@ export class Controller {
             winner:   null
         }
     }
-//start with AI and make it default 
+// *****ISSUES FOR NEXT SESSION*****
+// 1 - SetShip sets ship for ally even on foe board click
+// 2 - 'receiveAttack is not a function' error
+// 2.1 - Changed attack to receiveAttack. 
+// 2.2 - Issue with computer generate coords
+
     changeStatus (status) {
         this.gameState.status = status;
+        console.log('playing!')
     }
 
     setTurn (player) {
@@ -97,14 +103,10 @@ export class Controller {
         ) return false;
 
         this.setTurn(this.player1);
-        console.log('it worked!')
+        this.changeStatus("playing");
         return true;
     }
-// take start game out here. new idea:
-// check fleet after every placement
-// if fleet is ready & AI is on switch turns
-// do random deployment
-// call start game elsewhere, not in setShip
+
     setShip (x, y) {
         if (this.gameState.status !== "strategy") return false;
 
@@ -125,8 +127,7 @@ export class Controller {
             this.createPlayerFleet();
         }
     }
-// need to create a method that coordinates starting the game 
-// after fleets are deployed
+
     createPlayerFleet () {
         if (this.gameState.status !== "strategy") return false;
         if (this.checkBothFleets()) return false;
@@ -146,8 +147,7 @@ export class Controller {
     checkFleet () {
         return this.gameState.turn.isFleetReady();
     }
-// can switch turns if first fleet is set but then still return false
-// needs to reliably check and then start turns where it was originally
+
     checkBothFleets () {
         return this.player1.isFleetReady() &&
                 this.player2.isFleetReady();
@@ -158,7 +158,7 @@ export class Controller {
 
         const opponent = this.getOpponent(this.gameState.turn);
 
-        this.gameState.turn.attack(opponent, x, y);
+        opponent.receiveAttack(x, y);
         
         if (this.checkWinCondition()) return;
         
@@ -171,12 +171,12 @@ export class Controller {
     }
 
     playAiTurn () {
-        if (this.gameState.enableAi !== true) return ;
+        if (this.gameState.enableAi !== true) return false;
         
         const opponent = this.getOpponent(this.gameState.turn);
-        const [a, b] = this.getAiCoords();
+        const [a, b] = this.computer.generateCoords();
         
-        this.gameState.turn.attack(opponent, a, b);
+        opponent.receiveAttack(a, b);
         
         if (this.checkWinCondition()) return;
         

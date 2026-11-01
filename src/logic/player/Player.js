@@ -28,7 +28,7 @@ export class Player {
         this.board.toggleOrientation();
     }
 
-    attack (enemyBoard, x, y) {
-        enemyBoard.receiveAttack(x, y);
+    receiveAttack (x, y) {
+        this.board.receiveAttack(x, y);
     }
 }
