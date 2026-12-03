@@ -210,3 +210,61 @@ export class Handler {
         this.updateFoeBoard();
     }
 }
+
+// Let's break it down without giving you the solution.
+
+// 1. Look at your event listeners
+// You have two separate event listeners:
+
+// One attached to allyBoard.
+
+// One attached to foeBoard.
+
+// Both call:
+
+
+// js
+// this.handleBoardClicks(x, y);
+// Here's something to think about:
+
+// When handleBoardClicks() is called, does it have any information about which board triggered the event?
+
+// Currently, you're passing only the coordinates.
+
+// Imagine clicking cell (2, 3) on the foe board. How would handleBoardClicks() know that those coordinates came from the foe board rather than the ally board?
+
+// That's the first thing I'd investigate.
+
+// 2. Is .closest() the right approach?
+// .closest() is useful when:
+
+// You have nested elements inside your clickable cells.
+
+// You want to identify the nearest parent matching a selector.
+
+// However, it doesn't inherently solve the problem of distinguishing between your two boards.
+
+// Your idea of using an if check is worth exploring, though.
+
+// 3. Look at your controller
+// I'd pay particular attention to this line:
+
+
+// js
+// const result = this.controller.handleBoardClicks(x, y);
+// Ask yourself:
+
+// Does the controller know which player is performing the action?
+
+// Does it know which grid should receive the modification?
+
+// Are you distinguishing between the attacking player and the target player?
+
+// 4. One guiding question
+// Rather than changing updateBoard(), try answering this:
+
+// If I pass (2, 3) to my controller, what tells it whether to modify the ally grid or the foe grid?
+
+// I think investigating that question will lead you to the underlying issue.
+
+// Your updateBoard() method looks reasonably structured. I'd leave it alone for now and investigate the information being passed between your view and controller.
