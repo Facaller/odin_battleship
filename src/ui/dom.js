@@ -211,60 +211,33 @@ export class Handler {
     }
 }
 
-// Let's break it down without giving you the solution.
+// It checks whether an element is a descendant of another element (or the element itself).
 
-// 1. Look at your event listeners
-// You have two separate event listeners:
-
-// One attached to allyBoard.
-
-// One attached to foeBoard.
-
-// Both call:
+// For example:
 
 
-// js
+// javascript
+// allyBoard.contains(e.target)
+// This returns true if the event target is inside allyBoard.
+
+// A hint for your implementation
+// I suspect the issue isn't necessarily that the wrong board is receiving the event. Both event listeners can fire independently, and both call:
+
+
+// javascript
 // this.handleBoardClicks(x, y);
-// Here's something to think about:
+// Notice that you're only passing coordinates to your controller. You're not passing any information about which board was clicked.
 
-// When handleBoardClicks() is called, does it have any information about which board triggered the event?
+// Consider these questions:
 
-// Currently, you're passing only the coordinates.
+// How could you use .contains() to establish which board the clicked cell belongs to?
 
-// Imagine clicking cell (2, 3) on the foe board. How would handleBoardClicks() know that those coordinates came from the foe board rather than the ally board?
+// Should handleBoardClicks() receive an additional argument identifying the board?
 
-// That's the first thing I'd investigate.
+// Should ship placement and attacking an enemy board behave differently?
 
-// 2. Is .closest() the right approach?
-// .closest() is useful when:
+// One other useful DOM property to know about is e.currentTarget. Unlike e.target, it refers to the element on which the event listener was registered.
 
-// You have nested elements inside your clickable cells.
+// That distinction might be particularly useful here.
 
-// You want to identify the nearest parent matching a selector.
-
-// However, it doesn't inherently solve the problem of distinguishing between your two boards.
-
-// Your idea of using an if check is worth exploring, though.
-
-// 3. Look at your controller
-// I'd pay particular attention to this line:
-
-
-// js
-// const result = this.controller.handleBoardClicks(x, y);
-// Ask yourself:
-
-// Does the controller know which player is performing the action?
-
-// Does it know which grid should receive the modification?
-
-// Are you distinguishing between the attacking player and the target player?
-
-// 4. One guiding question
-// Rather than changing updateBoard(), try answering this:
-
-// If I pass (2, 3) to my controller, what tells it whether to modify the ally grid or the foe grid?
-
-// I think investigating that question will lead you to the underlying issue.
-
-// Your updateBoard() method looks reasonably structured. I'd leave it alone for now and investigate the information being passed between your view and controller.
+// I'd investigate those before changing anything in your controller. Your suspicion about the DOM/event-handling layer is reasonable
