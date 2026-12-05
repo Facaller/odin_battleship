@@ -194,12 +194,12 @@ export class Handler {
             if (cell.matches('.cell')) {
                 const x = Number(cell.dataset.row);
                 const y = Number(cell.dataset.col);
-
+                
                 this.handleBoardClicks (x, y);
             }
         });
     }
-//need to distinguish betwee nboards here
+// need to distinguish between boards here
 // haha wut
     handleBoardClicks (x, y) {
         const result = this.controller.handleBoardClicks(x, y);
@@ -211,33 +211,125 @@ export class Handler {
     }
 }
 
-// It checks whether an element is a descendant of another element (or the element itself).
-
-// For example:
-
-
-// javascript
-// allyBoard.contains(e.target)
-// This returns true if the event target is inside allyBoard.
-
-// A hint for your implementation
-// I suspect the issue isn't necessarily that the wrong board is receiving the event. Both event listeners can fire independently, and both call:
+// 1. Your current problem
+// At the moment, both event listeners do exactly the same thing:
 
 
 // javascript
 // this.handleBoardClicks(x, y);
-// Notice that you're only passing coordinates to your controller. You're not passing any information about which board was clicked.
+// Your controller receives coordinates, but has no idea which board generated the click.
 
-// Consider these questions:
+// That's important because you have two fundamentally different interactions:
 
-// How could you use .contains() to establish which board the clicked cell belongs to?
+// Ally board: During strategy mode, the player places ships.
 
-// Should handleBoardClicks() receive an additional argument identifying the board?
+// Foe board: During playing mode, the player attacks the opponent.
 
-// Should ship placement and attacking an enemy board behave differently?
+// Your controller currently handles both interactions through game status:
 
-// One other useful DOM property to know about is e.currentTarget. Unlike e.target, it refers to the element on which the event listener was registered.
 
-// That distinction might be particularly useful here.
+// javascript
+// handleBoardClicks (x, y) {
+//     if (this.gameState.status === "strategy") {
+//         const result = this.setShip(x, y);
+//         if (result) {
+//             this.startGame();
+//         }
+//         return result;
+//     } else if (this.gameState.status === "playing") {
+//         return this.playTurn(x, y);
+//     }
+// }
+// The problem is that game status alone doesn't tell you which board was clicked.
 
-// I'd investigate those before changing anything in your controller. Your suspicion about the DOM/event-handling layer is reasonable
+// 2. Your idea: two separate methods
+// I actually like this approach.
+
+// For example, in your DOM module:
+
+
+// javascript
+// handleAllyBoardClick (x, y) {
+//     const result = this.controller.handleAllyBoardClick(x, y);
+//     if (!result) return;
+
+//     this.updateAllyBoard();
+//     this.updateFoeBoard();
+// }
+
+// handleFoeBoardClick (x, y) {
+//     const result = this.controller.handleFoeBoardClick(x, y);
+//     if (!result) return;
+
+//     this.updateAllyBoard();
+//     this.updateFoeBoard();
+// }
+// And your event listeners would call their respective methods.
+
+// Your controller could then have two methods:
+
+
+// javascript
+// handleAllyBoardClick (x, y) {
+//     if (this.gameState.status !== "strategy") return false;
+
+//     const result = this.setShip(x, y);
+
+//     if (result) {
+//         this.startGame();
+//     }
+
+//     return result;
+// }
+
+// handleFoeBoardClick (x, y) {
+//     if (this.gameState.status !== "playing") return false;
+
+//     return this.playTurn(x, y);
+// }
+// Notice something?
+
+// You've made the responsibilities explicit.
+
+// The ally board handles ship placement. The foe board handles attacks.
+
+// You no longer need to guess which board generated the event.
+
+// 3. But there's another approach worth considering
+// You could also retain a single controller method and pass an additional argument:
+
+
+// javascript
+// this.handleBoardClicks(x, y, 'ally');
+// Or:
+
+
+// javascript
+// this.handleBoardClicks(x, y, 'foe');
+// Then your controller decides what to do based on both the board and game status.
+
+// This is also a perfectly valid design.
+
+// However, I'd be inclined to use your two-method approach here because the interactions are conceptually different.
+
+// 4. One thing I'd like you to think about
+// Consider this question:
+
+// Should the controller even allow ship placement when the player clicks the foe board?
+
+// My answer would be no.
+
+// That's why I lean towards having separate entry points into your controller.
+
+// You're effectively enforcing the rules of your game at the controller level, rather than relying on the DOM to prevent incorrect interactions.
+
+// My recommendation
+// Go with two methods for now.
+
+// Don't over-engineer this. You're learning to separate responsibilities, and this is a good opportunity to practise that.
+
+// One final thought: notice how your controller is beginning to distinguish between what the player is trying to do (place a ship or attack) rather than simply where the player clicked.
+
+// That's a useful design principle to carry into the rest of your Battleship project.
+
+// You're not taking a shortcut. You're making the intent of your code clearer.
