@@ -183,7 +183,7 @@ export class Handler {
                 const x = Number(cell.dataset.row);
                 const y = Number(cell.dataset.col);
 
-                this.handleBoardClicks (x, y);
+                this.handleAllyBoardClicks (x, y);
             }
         });
 
@@ -195,14 +195,24 @@ export class Handler {
                 const x = Number(cell.dataset.row);
                 const y = Number(cell.dataset.col);
                 
-                this.handleBoardClicks (x, y);
+                this.handleFoeBoardClicks (x, y);
             }
         });
     }
 // need to distinguish between boards here
 // haha wut
-    handleBoardClicks (x, y) {
-        const result = this.controller.handleBoardClicks(x, y);
+
+    handleAllyBoardClicks (x, y) {
+        const result = this.controller.handleAllyBoardClicks(x, y);
+        if (!result) return;
+        console.log(`x = ${x} y = ${y}`);
+
+        this.updateAllyBoard();
+        this.updateFoeBoard();
+    }
+
+    handleFoeBoardClicks (x, y) {
+        const result = this.controller.handleFoeBoardClicks(x, y);
         if (!result) return;
         console.log(`x = ${x} y = ${y}`);
 
