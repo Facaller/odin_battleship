@@ -70,7 +70,7 @@ export class Controller {
     }
 
     getPlayerGrid (player) {
-        return player.board.grid.map(row => 
+        const gridCopy = player.board.grid.map(row => 
             row.map(cell => ({
                 hit: cell.hit,
                 miss: cell.miss,
@@ -83,6 +83,9 @@ export class Controller {
                     : null
             }))
         );
+        
+        console.log("Grid copy:", gridCopy);
+        return gridCopy;
     }
 
     handleAllyBoardClicks (x, y) {
@@ -117,7 +120,6 @@ export class Controller {
 
         const placed = this.gameState.turn.initialiseShip(x, y);
         if (!placed) return false;
-        console.log('ship set successfully');
 
         this.createAiFleetAfterPlayerFleet();
 
@@ -164,7 +166,8 @@ export class Controller {
         const opponent = this.getOpponent(this.gameState.turn);
 
         opponent.receiveAttack(x, y);
-        
+        console.log('playTurn for Player')
+        console.log(`x = ${x} y = ${y}`);
         if (this.checkWinCondition()) return;
         
         this.nextTurn();
@@ -182,7 +185,9 @@ export class Controller {
         const [a, b] = this.computer.generateCoords();
         
         opponent.receiveAttack(a, b);
-        
+        console.log('playTurn for AI');
+        console.log(`x = ${a} y = ${b}`);
+
         if (this.checkWinCondition()) return;
         
         this.nextTurn();

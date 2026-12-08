@@ -137,6 +137,7 @@ export class GameBoard {
     receiveAttack (x, y) {
         if (!this.validateCoords(x, y)) return;
         if (this.grid[x][y].hit === true) return;
+        
         this.grid[x][y].hit = true;
 
         if (this.grid[x][y].ship === null) {

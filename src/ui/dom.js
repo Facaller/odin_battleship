@@ -114,7 +114,7 @@ export class Handler {
 
         this.renderGrid(foeGrid, foeBoard);
     }
-
+//  issue might be here as boards are being updated
     updateBoard (grid, gridContainer) {
         grid.forEach((row, rowIndex) => {
             row.forEach((cell, colIndex) => {
@@ -205,7 +205,7 @@ export class Handler {
     handleAllyBoardClicks (x, y) {
         const result = this.controller.handleAllyBoardClicks(x, y);
         if (!result) return;
-        console.log(`x = ${x} y = ${y}`);
+        // console.log(`x = ${x} y = ${y}`);
 
         this.updateAllyBoard();
         this.updateFoeBoard();
@@ -214,7 +214,7 @@ export class Handler {
     handleFoeBoardClicks (x, y) {
         const result = this.controller.handleFoeBoardClicks(x, y);
         if (!result) return;
-        console.log(`x = ${x} y = ${y}`);
+        // console.log(`x = ${x} y = ${y}`);
 
         this.updateAllyBoard();
         this.updateFoeBoard();
