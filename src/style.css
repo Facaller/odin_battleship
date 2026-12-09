@@ -56,15 +56,18 @@ html, body {
 }
 
 .miss {
-    color: orange;
+    background-color: orange;
+    z-index: 2;
 }
 
 .hit {
-    color: green;
+    background-color: green;
+    z-index: 3;
 }
 
 .ship {
     background-color: blue;
+    z-index: 1;
 }
 
 .cell:hover {

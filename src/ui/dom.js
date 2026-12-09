@@ -123,13 +123,15 @@ export class Handler {
                 );
 
                 if (!cellElement) return;
-
                 cellElement.classList.toggle('hit', cell.hit);
                 cellElement.classList.toggle('miss', cell.miss);
                 cellElement.classList.toggle('ship', cell.ship);
             });
         });
-    }    
+    }
+//  Method to toggle classes accurately, remove from above.
+//  All clicks are currently hits. Both hit and miss applied to click.
+//  Need a guard for that
 
     updateAllyBoard () {
         const allyGrid  = this.controller.getPlayerOneGrid();
