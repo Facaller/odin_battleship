@@ -123,6 +123,9 @@ export class Handler {
                 );
 
                 if (!cellElement) return;
+                // if (cell.hit) cellElement.classList.add('hit');
+                // if (cell.miss) cellElement.classList.add('miss');
+                
                 cellElement.classList.toggle('hit', cell.hit);
                 cellElement.classList.toggle('miss', cell.miss);
                 cellElement.classList.toggle('ship', cell.ship);
@@ -132,6 +135,7 @@ export class Handler {
 //  Method to toggle classes accurately, remove from above.
 //  All clicks are currently hits. Both hit and miss applied to click.
 //  Need a guard for that
+//  hit being applied when no ship is present
 
     updateAllyBoard () {
         const allyGrid  = this.controller.getPlayerOneGrid();
