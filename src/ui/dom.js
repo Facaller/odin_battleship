@@ -123,37 +123,15 @@ export class Handler {
                 );
 
                 if (!cellElement) return;
-                // if (cell.hit) cellElement.classList.add('hit');
-                // if (cell.miss) cellElement.classList.add('miss');
                 this.updateCell(cellElement, cell);
-                // cellElement.classList.toggle('hit', cell.hit);
-                // cellElement.classList.toggle('miss', cell.miss);
-                
             });
         });
     }
-//  Method to toggle classes accurately, remove from above.
-//  All clicks are currently hits. Both hit and miss applied to click.
-//  Need a guard for that
-//  hit being applied when no ship is present
 
     updateCell (cellElement, cell) {
-        if (!cellElement.classList.contains('ship')) {
-            cellElement.classList.toggle('ship', cell.ship);
-        }
-
-        if (cellElement.classList.contains('ship') &&
-            cellElement.classList.contains('hit')) {
-                cellElement.classList.toggle('ship', cell.ship);
-                cellElement.classList.toggle('hit', cell.hit);
-                console.log('reach cell hit update');
-        }
-
-        if (!cellElement.classList.contains('ship') &&
-            cellElement.classList.contains('miss')) {
-                cellElement.classList.toggle('miss', cell.miss);
-                console.log('reach cell miss update');
-        }
+        cellElement.classList.toggle('ship', cell.ship);
+        cellElement.classList.toggle('hit', cell.hit);
+        cellElement.classList.toggle('miss', cell.miss);
     }
 
     updateAllyBoard () {

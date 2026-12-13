@@ -55,19 +55,19 @@ html, body {
     
 }
 
-.miss {
-    background-color: orange;
-    z-index: 2;
+.ship {
+    background-color: blue;
+    z-index: 1;
 }
 
-.hit {
+.ship.hit {
     background-color: green;
     z-index: 3;
 }
 
-.ship {
-    background-color: blue;
-    z-index: 1;
+.miss {
+    background-color: orange;
+    z-index: 2;
 }
 
 .cell:hover {

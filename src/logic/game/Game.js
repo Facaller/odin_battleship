@@ -15,10 +15,8 @@ export class Controller {
         }
     }
 // *****ISSUES FOR NEXT SESSION*****
-// 1 - SetShip sets ship for ally even on foe board click
-// 2 - 'receiveAttack is not a function' error
-// 2.1 - Changed attack to receiveAttack. 
-// 2.2 - Issue with computer generate coords
+// 1 - PlayMove is being called on cells that already have activity
+// 2 - Enemy board is still visible
 
     changeStatus (status) {
         this.gameState.status = status;
