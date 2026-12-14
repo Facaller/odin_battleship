@@ -40,6 +40,12 @@ export class GameBoard {
         return true;
     }
 
+    validateCoordAction (x, y) {
+        if (this.grid[x, y].hit  === true &&
+            this.grid[x, y].miss === true 
+        ) return false;
+    }
+
     createRandomCoords () {
         const randomRowIndex = Math.floor(Math.random() * this.grid.length);
         const randomRow      = this.grid[randomRowIndex];
