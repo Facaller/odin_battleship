@@ -41,9 +41,14 @@ export class GameBoard {
     }
 
     validateCoordAction (x, y) {
-        if (this.grid[x, y].hit  === true &&
-            this.grid[x, y].miss === true 
-        ) return false;
+        if (this.grid[x][y].hit  === true ||
+            this.grid[x][y].miss === true 
+        ) {
+            console.log('validate action is false')
+            return false;
+        }
+        console.log('validate action is true')
+        return true;
     }
 
     createRandomCoords () {
@@ -142,8 +147,8 @@ export class GameBoard {
 
     receiveAttack (x, y) {
         if (!this.validateCoords(x, y)) return;
-        if (this.grid[x][y].hit === true) return;
-
+        if (!this.validateCoordAction(x, y)) return;
+        
         if (this.grid[x][y].ship === null) {
             this.missedAttack(x, y)
         } else {

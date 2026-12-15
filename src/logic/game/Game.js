@@ -16,6 +16,8 @@ export class Controller {
     }
 // *****ISSUES FOR NEXT SESSION*****
 // 1 - PlayMove is being called on cells that already have activity
+// 1.1 - AI coords might not be accounting for board state.
+// 1.2 - Player attack is stopped, AI attack goes through.
 // 2 - Enemy board is still visible
 
     changeStatus (status) {
