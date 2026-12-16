@@ -146,8 +146,8 @@ export class GameBoard {
     }
 
     receiveAttack (x, y) {
-        if (!this.validateCoords(x, y)) return;
-        if (!this.validateCoordAction(x, y)) return;
+        if (!this.validateCoords(x, y)) return false;
+        if (!this.validateCoordAction(x, y)) return false;
         
         if (this.grid[x][y].ship === null) {
             this.missedAttack(x, y)
@@ -156,6 +156,8 @@ export class GameBoard {
             this.grid[x][y].ship.isHit();
             this.grid[x][y].ship.isSunk();
         }
+
+        return true;
     }
 
     missedAttack (x, y) {
