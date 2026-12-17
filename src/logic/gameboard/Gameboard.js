@@ -17,6 +17,59 @@ export class GameBoard {
         );
     }
 
+    getGridCopy (x, y) {
+        return this.grid.filter(cell => 
+            cell !== [x][y].miss 
+            || cell !== [x][y].hit)
+    }
+
+//     1. Remember that your grid is a nested array
+// Your this.grid has two levels:
+
+// The outer array contains rows.
+
+// Each row contains cell objects.
+
+// When you call filter() directly on this.grid, you're iterating over rows, not individual cells.
+
+// So your current callback's cell parameter actually represents an entire row.
+
+// You'll need to account for both array levels to reach individual cells.
+
+// 2. Your condition is comparing the wrong things
+// Remember that each individual cell is an object:
+
+// hit is a property of the cell.
+
+// miss is a property of the cell.
+
+// Neither property is the cell itself.
+
+// Also, think carefully about your use of || (OR).
+
+// Ask yourself:
+
+// Should a cell be available if it hasn't been hit OR hasn't been missed?
+
+// Or should it only be available if it hasn't been hit AND hasn't been missed?
+
+// The second is what you're looking for.
+
+// 3. One more thing: consider your return structure
+// There's a design decision to make here.
+
+// Do you want your AI to receive:
+
+// A nested array that preserves the original row and column positions?
+
+// A flat array containing only available cell objects?
+
+// For an AI choosing a cell to attack, I'd lean towards a flat array containing available cells along with their coordinates.
+
+// That way, your AI can select a cell and immediately know its row and column without having to reconstruct its position.
+
+// You're very close. The main thing to understand is that filter() only operates on the immediate elements of the array it's called on. It doesn't automatically traverse nested arrays.
+
     validateCoords (x, y) {
         if (x >= this.rows || x < 0) return false;
         if (y >= this.cols || y < 0) return false;
@@ -169,178 +222,3 @@ export class GameBoard {
         return true;
     }
 }
-
-// For your Odin Project, I'd recommend looking at GitHub Pages first.
-
-// It provides free static website hosting directly from your GitHub repository.
-
-// The workflow would be:
-
-// You push your changes to GitHub from your current machine.
-
-// GitHub automatically publishes your game.
-
-// On your other machine, you open a URL in the browser.
-
-// You can play and test your game without installing any development dependencies.
-
-// You won't need administrator privileges on the new machine.
-
-// 1. A quick look at your repository
-// I checked your GitHub repository and noticed you're using Vite.
-
-// Your package.json already has the necessary build script:
-
-// npm run dev — development server.
-
-// npm run build — creates the production version.
-
-// npm run preview — previews the production build locally.
-
-// You also have a package-lock.json, which is useful because GitHub Actions can use it to install the exact dependency versions needed for the build. 
-
-// GitHub
-// +1
-
-// The important distinction is that GitHub will do the building for you on its own runner. Your other machine only needs a browser.
-
-// 2. Configure Vite for GitHub Pages
-// Because your repository is called odin_battleship, your eventual website URL will be:
-
-// https://facaller.github.io/odin_battleship/
-
-// Vite needs to know that your application is being hosted inside a repository subdirectory rather than at the root of a domain. 
-
-// Vite
-
-// Create a vite.config.js file in your project root (if you don't already have one).
-
-// Its configuration should include:
-
-
-// javascript
-// import { defineConfig } from 'vite';
-
-// export default defineConfig({
-//     base: '/odin_battleship/'
-// });
-// 3. Set up automatic deployment
-// This is where GitHub Actions comes in.
-
-// In your repository, create the following folder structure:
-
-
-// text
-// .github/
-//     workflows/
-//         deploy.yml
-// Inside deploy.yml, add:
-
-
-// yaml
-// name: Deploy Battleship
-
-// on:
-//   push:
-//     branches: [main]
-//   workflow_dispatch:
-
-// permissions:
-//   contents: read
-//   pages: write
-//   id-token: write
-
-// concurrency:
-//   group: pages
-//   cancel-in-progress: true
-
-// jobs:
-//   deploy:
-//     environment:
-//       name: github-pages
-//       url: ${{ steps.deployment.outputs.page_url }}
-//     runs-on: ubuntu-latest
-
-//     steps:
-//       - name: Checkout
-//         uses: actions/checkout@v4
-
-//       - name: Setup Node
-//         uses: actions/setup-node@v4
-//         with:
-//           node-version: 22
-//           cache: npm
-
-//       - name: Install dependencies
-//         run: npm ci
-
-//       - name: Build
-//         run: npm run build
-
-//       - name: Setup Pages
-//         uses: actions/configure-pages@v5
-
-//       - name: Upload artifact
-//         uses: actions/upload-pages-artifact@v3
-//         with:
-//           path: './dist'
-
-//       - name: Deploy
-//         id: deployment
-//         uses: actions/deploy-pages@v4
-// This workflow will:
-
-// Detect a push to your main branch.
-
-// Install your dependencies on GitHub's runner.
-
-// Build your Vite application.
-
-// Publish the generated dist folder to GitHub Pages.
-
-// The versions above illustrate the workflow structure; I'd use the current versions from Vite's official deployment example when setting it up. 
-
-// Vite
-
-// 4. Enable GitHub Pages
-// Once you've committed and pushed those changes:
-
-// Open your GitHub repository.
-
-// Navigate to Settings.
-
-// Select Pages in the sidebar.
-
-// Under Build and deployment, change the Source dropdown to GitHub Actions.
-
-// Blogging on GitHub Pages with minimal effort - Gwenneg’s blog
- 
-// 5. Save if prompted.
-
-// 5. Test your deployment
-// Go to the Actions tab in your repository.
-
-// You should see your Deploy Battleship workflow running.
-
-// Automate deployment of Pelican Website to GitHub Pages · CloudBytes/dev
- 
-// Once it finishes successfully, visit:
-
-// Your Battleship game
-
-// https://facaller.github.io/odin_battleship/ 
-
-// You can bookmark that URL on your other machine.
-
-// A couple of things worth knowing
-// Every push to main will trigger another deployment.
-
-// You don't need to commit your node_modules folder.
-
-// Your new machine doesn't need Node.js, npm, or VS Code to play the game.
-
-// GitHub Pages hosts static websites, so it won't run a Node.js backend. Your current client-side Battleship game is well suited to this approach.
-
-// One distinction: this gives you a deployed version to test, not a live development environment. You'll still make changes on your development machine and push them to GitHub.
-
-// My recommendation: Set this up. It's a great little addition to your Odin Project workflow, and you'll also gain some experience with CI/CD (Continuous Integration and Continuous Deployment).
