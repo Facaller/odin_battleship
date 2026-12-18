@@ -84,7 +84,7 @@ export class Controller {
             }))
         );
         
-        console.log("Grid copy:", gridCopy);
+        // console.log("Grid copy:", gridCopy);
         return gridCopy;
     }
 

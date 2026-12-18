@@ -9,4 +9,8 @@ export class Computer {
 
         return [x, y];
     }
+
+    getAvailableMoves (x, y) {
+        
+    }
 }

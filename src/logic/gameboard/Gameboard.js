@@ -18,57 +18,14 @@ export class GameBoard {
     }
 
     getGridCopy (x, y) {
-        return this.grid.filter(cell => 
-            cell !== [x][y].miss 
-            || cell !== [x][y].hit)
+        const gridCopy = this.grid.map(row => 
+            row.filter(cell =>
+                cell.miss === false
+                && cell.hit === false))
+
+        console.log(gridCopy);
+        return gridCopy;
     }
-
-//     1. Remember that your grid is a nested array
-// Your this.grid has two levels:
-
-// The outer array contains rows.
-
-// Each row contains cell objects.
-
-// When you call filter() directly on this.grid, you're iterating over rows, not individual cells.
-
-// So your current callback's cell parameter actually represents an entire row.
-
-// You'll need to account for both array levels to reach individual cells.
-
-// 2. Your condition is comparing the wrong things
-// Remember that each individual cell is an object:
-
-// hit is a property of the cell.
-
-// miss is a property of the cell.
-
-// Neither property is the cell itself.
-
-// Also, think carefully about your use of || (OR).
-
-// Ask yourself:
-
-// Should a cell be available if it hasn't been hit OR hasn't been missed?
-
-// Or should it only be available if it hasn't been hit AND hasn't been missed?
-
-// The second is what you're looking for.
-
-// 3. One more thing: consider your return structure
-// There's a design decision to make here.
-
-// Do you want your AI to receive:
-
-// A nested array that preserves the original row and column positions?
-
-// A flat array containing only available cell objects?
-
-// For an AI choosing a cell to attack, I'd lean towards a flat array containing available cells along with their coordinates.
-
-// That way, your AI can select a cell and immediately know its row and column without having to reconstruct its position.
-
-// You're very close. The main thing to understand is that filter() only operates on the immediate elements of the array it's called on. It doesn't automatically traverse nested arrays.
 
     validateCoords (x, y) {
         if (x >= this.rows || x < 0) return false;
@@ -222,3 +179,104 @@ export class GameBoard {
         return true;
     }
 }
+
+// . Your Gameboard should own its grid operations
+// Your Gameboard is responsible for maintaining the board and its state.
+
+// That makes it the natural place for methods that retrieve or represent information about its grid.
+
+// Your controller should coordinate interactions between the game components, rather than manage the internal structure of the board.
+
+// I'd therefore lean towards this separation:
+
+// Component
+
+// Responsibility
+
+// Gameboard
+
+// Maintains the grid and provides grid representations.
+
+// Controller
+
+// Requests grid representations and passes them to the DOM or AI.
+
+// AI
+
+// Selects valid coordinates and generates attacks.
+
+// DOM
+
+// Displays the board using the information supplied by the controller.
+
+// 2. Can you use one grid-copy method for both?
+// Absolutely.
+
+// Your existing getPlayerGrid() already does something useful: it creates a separate representation of the board without exposing the original cell objects.
+
+// You could have your Gameboard provide this representation, and then let the controller decide how to use it.
+
+// For example:
+
+// The DOM receives the complete grid, including hit, miss and ship information.
+
+// The AI receives the grid information it needs to identify available attack coordinates.
+
+// One important consideration: your existing method copies the ship information too. Your AI probably doesn't need that information just to determine whether a cell has already been attacked.
+
+// You could eventually make the information returned to each consumer more specific.
+
+// 3. Looking at your current AI method
+// Your generateCoords() method is perfectly fine as a starting point.
+
+// It generates two random numbers between 0 and 9.
+
+// However, there's one limitation:
+
+// It doesn't know whether the generated coordinates have already been attacked.
+
+// Imagine your AI generates coordinates [3, 5], but that cell has already been hit.
+
+// Your AI needs some way of recognising that the coordinates aren't valid before executing the attack.
+
+// There are two approaches:
+
+// Random generation with validation: Generate coordinates, check the corresponding cell, and generate again if it's unavailable.
+
+// Available-cell selection: Identify all available cells first, then randomly select one of them.
+
+// Both approaches work. The second avoids repeatedly generating coordinates that have already been used.
+
+// 4. My recommendation for your architecture
+// I'd aim for something like this conceptually:
+
+// Gameboard
+
+// Maintains grid and provides grid information
+
+// Controller
+
+// Requests grid information and coordinates game interactions
+
+// DOM
+
+// Displays the board
+
+// AI
+
+// Selects valid attacks
+
+// This keeps responsibilities nicely separated.
+
+// One thing I'd like you to consider
+// Before you refactor, there's an important distinction between copying a grid and generating available coordinates.
+
+// Your AI doesn't actually need a copy of the grid to generate valid attacks. It needs a collection of valid coordinates.
+
+// That could eventually be a much simpler solution.
+
+// My suggestion: Keep your existing getPlayerGrid() functionality, move it into Gameboard, and then consider a separate method that returns available attack coordinates.
+
+// That way, the DOM and AI each receive exactly what they need, without either having to manipulate the other's data.
+
+// I'd avoid implementing both methods just yet, though. Let's get the responsibilities right first!

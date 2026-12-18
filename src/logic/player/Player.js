@@ -6,6 +6,10 @@ export class Player {
         this.board.initialiseBarracks();
     }
 
+    getGridCopy (x, y) {
+        return this.board.getGridCopy(x, y);
+    }
+
     initialiseShip (x, y) {
         const placed = this.board.placeShip(x, y);
 
