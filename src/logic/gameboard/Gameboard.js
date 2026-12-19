@@ -17,14 +17,35 @@ export class GameBoard {
         );
     }
 
-    getGridCopy (x, y) {
+    getGridCopy () {
         const gridCopy = this.grid.map(row => 
-            row.filter(cell =>
-                cell.miss === false
-                && cell.hit === false))
-
-        console.log(gridCopy);
+            row.map(cell => ({
+                hit: cell.hit,
+                miss: cell.miss,
+                ship: cell.ship
+                    ? {
+                        length: cell.ship.length,
+                        hit: cell.ship.hit,
+                        sunk: cell.ship.sunk
+                    }
+                    : null
+            }))
+        );
         return gridCopy;
+    }
+// send to other methods
+    getAvailableAttackCoords () {
+        const availableCoords = [];
+
+        this.grid.forEach((row, rowIndex) => {
+            row.forEach((cell, colIndex) => {
+                if (!cell.hit && !cell.miss) {
+                    availableCoords.push([rowIndex, colIndex]);
+                }
+            });
+        });
+
+        return availableCoords;
     }
 
     validateCoords (x, y) {

@@ -6,8 +6,8 @@ export class Player {
         this.board.initialiseBarracks();
     }
 
-    getGridCopy (x, y) {
-        return this.board.getGridCopy(x, y);
+    getGridCopy () {
+        return this.board.getGridCopy();
     }
 
     initialiseShip (x, y) {

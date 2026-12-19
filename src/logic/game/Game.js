@@ -62,11 +62,11 @@ export class Controller {
     }
 
     getPlayerOneGrid () {
-        return this.getPlayerGrid(this.player1);
+        return this.player1.getGridCopy();
     }
 
     getPlayerTwoGrid () {
-        return this.getPlayerGrid(this.player2);
+        return this.player2.getGridCopy();
     }
 
     getPlayerGrid (player) {
