@@ -10,6 +10,10 @@ export class Player {
         return this.board.getGridCopy();
     }
 
+    getAvailableAttackCoords () {
+        return this.board.getAvailableAttackCoords();
+    }
+
     initialiseShip (x, y) {
         const placed = this.board.placeShip(x, y);
 

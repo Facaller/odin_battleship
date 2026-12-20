@@ -181,7 +181,7 @@ export class Controller {
         
         return true;
     }
-
+// start here on AI generate coords
     playAiTurn () {
         if (this.gameState.enableAi !== true) return false;
         

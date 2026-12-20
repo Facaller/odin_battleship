@@ -3,10 +3,16 @@ export class Computer {
         this.player = player;
     }
 
-    generateCoords () {
-        const x = Math.floor(Math.random() * 10);
-        const y = Math.floor(Math.random() * 10) ;
+    getAvailableAttackCoords () {
+        return this.player.getAvailableAttackCoords();
+    }
 
-        return [x, y];
+    generateCoords () {
+        const attackCoords = this.getAvailableAttackCoords();
+        
+        if (attackCoords.length === 0) return null;
+        
+        const index = Math.floor(Math.random() * attackCoords.length);
+        return attackCoords[index];
     }
 }

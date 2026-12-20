@@ -31,6 +31,7 @@ export class GameBoard {
                     : null
             }))
         );
+        
         return gridCopy;
     }
 // send to other methods
