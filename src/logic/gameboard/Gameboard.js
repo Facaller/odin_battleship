@@ -34,7 +34,7 @@ export class GameBoard {
         
         return gridCopy;
     }
-// send to other methods
+
     getAvailableAttackCoords () {
         const availableCoords = [];
 
@@ -45,6 +45,10 @@ export class GameBoard {
                 }
             });
         });
+        console.log(
+            'Available coordinates:',
+            availableCoords.length
+        );
 
         return availableCoords;
     }
@@ -101,7 +105,6 @@ export class GameBoard {
         : 'horizontal';
         
         this.setOrientation(direction);
-        console.log(`ship direction is ${direction}`);
     }
 
     randomizeOrientation () {

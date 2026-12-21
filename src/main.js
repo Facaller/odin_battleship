@@ -5,7 +5,4 @@ import { Handler } from './ui/dom.js';
 document.addEventListener('DOMContentLoaded', () => {
     const controller = new Controller();
     const handler = new Handler(controller);
-    
-    
-    console.log('asdasdasd')
 })

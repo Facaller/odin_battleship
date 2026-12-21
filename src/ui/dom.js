@@ -202,13 +202,10 @@ export class Handler {
             }
         });
     }
-// need to distinguish between boards here
-// haha wut
 
     handleAllyBoardClicks (x, y) {
         const result = this.controller.handleAllyBoardClicks(x, y);
         if (!result) return;
-        // console.log(`x = ${x} y = ${y}`);
 
         this.updateAllyBoard();
         this.updateFoeBoard();
@@ -217,7 +214,6 @@ export class Handler {
     handleFoeBoardClicks (x, y) {
         const result = this.controller.handleFoeBoardClicks(x, y);
         if (!result) return;
-        // console.log(`x = ${x} y = ${y}`);
 
         this.updateAllyBoard();
         this.updateFoeBoard();
