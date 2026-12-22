@@ -1,10 +1,11 @@
 export class Computer {
-    constructor (player) {
-        this.player = player;
+    constructor (player, opponent) {
+        this.player   = player;
+        this.opponent = opponent;
     }
 
     getAvailableAttackCoords () {
-        return this.player.getAvailableAttackCoords();
+        return this.opponent.getAvailableAttackCoords();
     }
 
     generateCoords () {
