@@ -34,6 +34,12 @@ export class Handler {
 
 //status & button methods
 
+    declareWinner (player) {
+        if (this.controller.checkWinCondition()) {
+            this.updateStatus(`${player} wins!`);
+        }
+    }
+
     gameStart () {
         const gameStart = this.controller.startGame();
 
@@ -139,6 +145,7 @@ export class Handler {
         const allyBoard = this.elements.allyBoard;
 
         this.updateBoard(allyGrid, allyBoard);
+        this.declareWinner('Foe');
     }
 
     updateFoeBoard () {
@@ -146,6 +153,7 @@ export class Handler {
         const foeBoard = this.elements.foeBoard;
 
         this.updateBoard(foeGrid, foeBoard);
+        this.declareWinner('Ally');
     }
 
 // events
@@ -220,125 +228,316 @@ export class Handler {
     }
 }
 
-// 1. Your current problem
-// At the moment, both event listeners do exactly the same thing:
+// There is one architectural adjustment I'd recommend, though. It concerns separating game state management from DOM presentation and avoiding unnecessary coupling between methods.
+
+// Let's break it down.
+
+// 1. Your proposed architecture
+// As I understand it, you're considering something like this:
+
+// Board update methods
+
+// updateAllyBoard() / updateFoeBoard()
+
+// Higher-level status method
+
+// Checks relevant game conditions
+
+// gameStart()
+
+// declareWinner()
+
+// gameEnd()
+
+// updateStatus()
+
+// DOM presentation
+
+// Updates what the player sees
+
+// This is a perfectly reasonable structure for a project of this size.
+
+// It gives you:
+
+// Smaller, single-purpose methods.
+
+// A central place for deciding which status messages are relevant.
+
+// Less repetition across your board update methods.
+
+// An easier place to expand the UI as the game develops.
+
+// However, I'd make one distinction.
+
+// 2. Separate game logic from UI logic
+// Look at this method:
 
 
 // javascript
-// this.handleBoardClicks(x, y);
-// Your controller receives coordinates, but has no idea which board generated the click.
-
-// That's important because you have two fundamentally different interactions:
-
-// Ally board: During strategy mode, the player places ships.
-
-// Foe board: During playing mode, the player attacks the opponent.
-
-// Your controller currently handles both interactions through game status:
-
-
-// javascript
-// handleBoardClicks (x, y) {
-//     if (this.gameState.status === "strategy") {
-//         const result = this.setShip(x, y);
-//         if (result) {
-//             this.startGame();
-//         }
-//         return result;
-//     } else if (this.gameState.status === "playing") {
-//         return this.playTurn(x, y);
+// declareWinner (player) {
+//     if (this.controller.checkWinCondition()) {
+//         this.updateStatus(`${player} wins!`);
 //     }
 // }
-// The problem is that game status alone doesn't tell you which board was clicked.
+// There is a slight architectural concern here.
 
-// 2. Your idea: two separate methods
-// I actually like this approach.
+// Your DOM controller is asking the game controller whether somebody has won.
 
-// For example, in your DOM module:
+// This isn't necessarily wrong, but consider the responsibility of each component:
 
+// Game controller: Knows whether the game has ended and who won.
 
-// javascript
-// handleAllyBoardClick (x, y) {
-//     const result = this.controller.handleAllyBoardClick(x, y);
-//     if (!result) return;
+// DOM controller: Knows how to communicate that information to the player.
 
-//     this.updateAllyBoard();
-//     this.updateFoeBoard();
-// }
+// Ideally, your DOM controller shouldn't need to determine whether the game has ended. It should receive that information.
 
-// handleFoeBoardClick (x, y) {
-//     const result = this.controller.handleFoeBoardClick(x, y);
-//     if (!result) return;
-
-//     this.updateAllyBoard();
-//     this.updateFoeBoard();
-// }
-// And your event listeners would call their respective methods.
-
-// Your controller could then have two methods:
+// For example, your game controller could expose something like:
 
 
 // javascript
-// handleAllyBoardClick (x, y) {
-//     if (this.gameState.status !== "strategy") return false;
+// getGameState() {
+//     return {
+//         gameOver: this.gameOver,
+//         winner: this.winner,
+//         currentPlayer: this.currentPlayer
+//     };
+// }
+// Then your DOM controller can consume that information.
 
-//     const result = this.setShip(x, y);
 
-//     if (result) {
-//         this.startGame();
+// javascript
+// updateGameStatus() {
+//     const state = this.controller.getGameState();
+
+//     if (state.gameOver) {
+//         this.gameEnd(state.winner);
+//         return;
 //     }
 
-//     return result;
+//     // Other status conditions...
 // }
+// This is a subtle but meaningful improvement.
 
-// handleFoeBoardClick (x, y) {
-//     if (this.gameState.status !== "playing") return false;
+// You're moving towards a system where the game controller owns the truth, and the DOM controller presents that truth.
 
-//     return this.playTurn(x, y);
-// }
-// Notice something?
+// That's a very useful architectural principle.
 
-// You've made the responsibilities explicit.
+// 3. Your individual status methods are a good idea
+// I would absolutely keep your individual methods.
 
-// The ally board handles ship placement. The foe board handles attacks.
-
-// You no longer need to guess which board generated the event.
-
-// 3. But there's another approach worth considering
-// You could also retain a single controller method and pass an additional argument:
+// For example:
 
 
 // javascript
-// this.handleBoardClicks(x, y, 'ally');
-// Or:
+// updateStatus(message) {
+//     this.elements.status.textContent = message;
+// }
+
+// gameStart() {
+//     this.updateStatus('Prepare for battle!');
+// }
+
+// gameEnd(winner) {
+//     this.updateStatus(`${winner} wins!`);
+// }
+
+// deployShips() {
+//     this.updateStatus('Deploy all ships');
+// }
+
+// changeTurn(player) {
+//     this.updateStatus(`${player}'s turn`);
+// }
+// Each method represents a particular UI responsibility.
+
+// There's nothing wrong with these methods being relatively simple. In fact, simple methods with clear intentions are generally preferable to one large method containing every possible DOM update.
+
+// You could eventually have methods that also update buttons, disable controls, change CSS classes, and so on.
+
+// For example, gameEnd() might eventually:
+
+// Display the winner.
+
+// Disable the attack buttons.
+
+// Display a restart button.
+
+// Remove the active-player indicator.
+
+// Having a dedicated method makes that expansion much easier.
+
+// 4. The higher-level method: I'd use a render/update approach
+// Here's where I'd make the biggest adjustment to your proposal.
+
+// Rather than thinking of it as a method that calls other status methods, think of it as a method that renders the current game state.
+
+// For example:
 
 
 // javascript
-// this.handleBoardClicks(x, y, 'foe');
-// Then your controller decides what to do based on both the board and game status.
+// updateGameStatus() {
+//     const state = this.controller.getGameState();
 
-// This is also a perfectly valid design.
+//     if (!state.gameStarted) {
+//         this.deployShips();
+//         return;
+//     }
 
-// However, I'd be inclined to use your two-method approach here because the interactions are conceptually different.
+//     if (state.gameOver) {
+//         this.gameEnd(state.winner);
+//         return;
+//     }
 
-// 4. One thing I'd like you to think about
-// Consider this question:
+//     this.changeTurn(state.currentPlayer);
+// }
+// Notice the early returns.
 
-// Should the controller even allow ship placement when the player clicks the foe board?
+// They are useful because they establish priority.
 
-// My answer would be no.
+// For example, if the game is over, you don't want the method continuing and displaying whose turn it is.
 
-// That's why I lean towards having separate entry points into your controller.
+// This approach is perfectly sufficient for Battleship.
 
-// You're effectively enforcing the rules of your game at the controller level, rather than relying on the DOM to prevent incorrect interactions.
+// You don't need an elaborate event-driven architecture, a state machine library, or a complicated observer pattern.
 
-// My recommendation
-// Go with two methods for now.
+// 5. One thing I'd reconsider about your board update methods
+// Currently:
 
-// Don't over-engineer this. You're learning to separate responsibilities, and this is a good opportunity to practise that.
 
-// One final thought: notice how your controller is beginning to distinguish between what the player is trying to do (place a ship or attack) rather than simply where the player clicked.
+// javascript
+// updateAllyBoard() {
+//     const allyGrid = this.controller.getPlayerOneGrid();
+//     const allyBoard = this.elements.allyBoard;
 
-// That's a useful design principle to carry into the rest of your Battleship project.
+//     this.updateBoard(allyGrid, allyBoard);
+//     this.declareWinner('Foe');
+// }
+// And:
 
-// You're not taking a shortcut. You're making the intent of your code clearer.
+
+// javascript
+// updateFoeBoard() {
+//     const foeGrid = this.controller.getPlayerTwoGrid();
+//     const foeBoard = this.elements.foeBoard;
+
+//     this.updateBoard(foeGrid, foeBoard);
+//     this.declareWinner('Ally');
+// }
+// I'd be inclined to remove declareWinner() from these methods.
+
+// Why?
+
+// Because updating a board and determining the game's status are two separate responsibilities.
+
+// Consider what happens if you eventually introduce:
+
+// A restart button.
+
+// A randomised board deployment.
+
+// A different rendering method.
+
+// A computer opponent.
+
+// Additional UI updates.
+
+// You don't necessarily want every board-rendering operation to trigger game-status logic.
+
+// Instead, I'd favour something like:
+
+
+// javascript
+// updateAllyBoard() {
+//     const allyGrid = this.controller.getPlayerOneGrid();
+//     const allyBoard = this.elements.allyBoard;
+
+//     this.updateBoard(allyGrid, allyBoard);
+// }
+
+// updateFoeBoard() {
+//     const foeGrid = this.controller.getPlayerTwoGrid();
+//     const foeBoard = this.elements.foeBoard;
+
+//     this.updateBoard(foeGrid, foeBoard);
+// }
+// Then let the method responsible for coordinating a completed game action call the relevant updates.
+
+// For example:
+
+
+// javascript
+// updateGame() {
+//     this.updateAllyBoard();
+//     this.updateFoeBoard();
+//     this.updateGameStatus();
+// }
+// This gives you a much clearer separation.
+
+// 6. The architecture I'd aim for
+// Here's how I'd organise the responsibilities:
+
+// Game controller
+// Game logic
+
+// Tracks players and boards.
+
+// Processes attacks.
+
+// Determines whose turn it is.
+
+// Determines whether the game has ended.
+
+// Exposes the current game state.
+
+// DOM controller
+// Presentation
+
+// Updates both boards.
+
+// Updates status messages.
+
+// Updates buttons and other UI elements.
+
+// Responds to changes in game state.
+
+// Individual UI methods
+// gameStart()
+
+// gameEnd()
+
+// changeTurn()
+
+// deployShips()
+
+// updateStatus()
+
+// The important relationship is:
+
+// Game controller determines what is happening. DOM controller determines how to display it.
+
+// That's the architectural separation I'd encourage you to maintain.
+
+// 7. One final thought: don't over-engineer Battleship
+// There's something I want to emphasise given where you are in The Odin Project.
+
+// It's tempting to see every architectural improvement as an opportunity to introduce another abstraction, another method, or another layer of indirection.
+
+// Resist that temptation.
+
+// Your proposed structure, with a handful of individual status methods and one central method coordinating them, is more than sufficient.
+
+// You don't need to introduce design patterns just because they're available.
+
+// The real objective is to make the code:
+
+// Predictable.
+
+// Easy to understand.
+
+// Easy to modify.
+
+// Easy to test.
+
+// Difficult to accidentally break.
+
+// My recommendation: Go ahead with your proposed architecture, but make the higher-level method consume the game controller's current state rather than independently trying to determine what has happened. Also, keep board rendering separate from status rendering.

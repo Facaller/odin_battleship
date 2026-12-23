@@ -176,8 +176,7 @@ export class Controller {
             if (this.checkWinCondition()) return;
             
             this.nextTurn();
-        }
-        
+        }    
     }
 
     checkWinCondition () {
@@ -188,187 +187,180 @@ export class Controller {
         }
         return false;
     }
-
 }
 
-// 1. GameBoard class — expose available cells
-// Primary adjustment
-// This is where I'd start.
+// The goal is to keep responsibilities separate without introducing unnecessary abstractions.
 
-// Your GameBoard already manages:
+// Battleship – Revised architectural TODO
+// 1. Controller: establish game-state access
+// Your Controller already owns the game state, so keep it that way.
 
-// Ship placement.
 
-// Cell states.
+// Keep gameState as the single source of truth.
 
-// Receiving attacks.
+// Add getGameState() to expose the current state.
 
-// Determining whether an attack is valid.
+// Ensure game logic remains responsible for changing game state.
 
-// It should also be responsible for knowing which cells are still available to attack.
+// Keep checkWinCondition() responsible for detecting wins, assigning the winner and changing the game status.
+// Principle: The Controller determines what's happening. The DOM controller communicates what's happening.
 
-// Your tasks:
+// 2. DOM controller: create individual status methods
+// Create dedicated methods for individual UI updates.
 
-// Create a method that retrieves all available cells.
 
-// Have that method inspect the current state of the board.
+// updateStatus(message) – Generic status message.
 
-// Return a collection of coordinates representing cells that haven't been attacked yet.
+// gameStart() – Starting instructions.
 
-// Importantly, this method should retrieve the information rather than maintain a separate collection that needs constant updating.
+// gameEnd(winner) – Display winner.
 
-// That way, the available cells are always based on the actual board state.
+// changeTurn(player) – Indicate whose turn it is.
 
-// 2. Player class — expose available attack coordinates
-// Your Player class already acts as an intermediary between the Controller and GameBoard.
+// deployShips() – Deployment instructions.
+// These methods should primarily handle presentation, not game logic.
 
-// I'd maintain that pattern.
+// 3. DOM controller: create a central status coordinator
+// Create one higher-level method:
 
-// Your tasks:
 
-// Create a method that calls the corresponding GameBoard method.
+// updateGameStatus()
 
-// Return the available coordinates.
+// Retrieve the current state through controller.getGameState().
 
-// This means the Controller and Computer don't need to know the internal structure of your GameBoard.
+// Check the current game status.
 
-// Your Player essentially exposes the information that other classes need.
+// Call the appropriate individual status method.
 
-// 3. Computer class — select an available coordinate
-// Primary adjustment
-// This is where your original idea comes into play.
+// Use early returns to prevent conflicting status messages.
+// Suggested decision structure:
 
-// Your Computer already receives the Player2 instance through its constructor.
 
-// That means it already has access to Player2's methods.
+// text
+// updateGameStatus()
 
-// Your tasks:
+//     Get current game state
 
-// Retrieve the available coordinates from Player2.
+//     IF game status is strategy
+//         Call gameStart()
+//         RETURN
 
-// Randomly select one coordinate from that collection.
+//     IF game status is finish
+//         Call gameEnd(winner)
+//         RETURN
 
-// Return the selected coordinate to the Controller.
+//     Otherwise
+//         Call changeTurn(currentPlayer)
+// This becomes your central point of control for status-related UI updates.
 
-// Notice that the Computer doesn't need to know how the GameBoard stores its cells.
+// 4. Separate board rendering from status rendering
+// Refactor your existing board update methods.
 
-// It only needs to know that Player2 can provide a collection of available coordinates.
 
-// 4. Controller class — coordinate the AI turn
-// Your Controller already handles the overall game flow.
+// updateAllyBoard() – Render ally board.
 
-// Fortunately, this shouldn't require much adjustment.
+// updateFoeBoard() – Render foe board.
 
-// Your tasks:
+// Remove declareWinner() from both methods.
 
-// Call the Computer's coordinate-selection method.
+// Keep updateBoard() responsible for rendering the supplied grid.
+// Why? Rendering a board and communicating game status are separate responsibilities. Neither should unnecessarily depend on the other.
 
-// Pass those coordinates to the opponent's receiveAttack() method.
+// 5. Create a higher-level UI update method
+// Introduce a method that coordinates your UI updates after a successful game action.
 
-// Check the win condition.
+// For example:
 
-// Only advance the turn after a successful attack.
 
-// You can now remove the retry loop because the Computer should only return coordinates that are available.
+// text
+// updateGame()
 
-// One additional consideration: handle the possibility that the available-coordinate collection is empty. This prevents the Computer from trying to select a coordinate when no valid moves remain.
+//     updateAllyBoard()
+//     updateFoeBoard()
+//     updateGameStatus()
+// This gives you one central method to refresh the game interface.
 
-// Exactly! You've got it. 🎯
+// Call it after successful player actions and AI actions.
 
-// And I think your revised diagnosis is much stronger than your original one.
+// Be mindful that unsuccessful moves shouldn't trigger unnecessary UI updates.
 
-// You've identified a board-reference mismatch, rather than a problem with coordinate indexing or array filtering.
+// 6. Review your game controller's return values
+// A small but worthwhile improvement.
 
-// Let's confirm your reasoning:
 
-// Player 1 attacks → Player 2's board records the attack.
+// Ensure playTurn() consistently returns true or false.
 
-// Player 2 (AI) attacks → Player 1's board records the attack.
+// Ensure playAiTurn() follows the same convention.
 
-// Therefore, when the AI generates its next attack, it needs to consult Player 1's board to determine which coordinates have already been attacked.
+// A winning move should still return true because the move itself succeeded.
+// This makes it easier for your DOM controller to determine whether an update is necessary.
 
-// Do you need to rewrite your methods?
-// Probably not!
+// Final architectural overview
+// Here's the structure you're working towards:
 
-// Your existing logic in:
+// Controller
 
-// getAvailableAttackCoords()
+// Game logic
+// gameState
 
-// generateCoords()
+// playTurn()
 
-// validateCoordAction()
+// playAiTurn()
 
-// receiveAttack()
+// checkWinCondition()
 
-// appears fundamentally sound based on what you've shown.
+// getGameState()
 
-// The issue seems to be which Player object you're passing into your Computer constructor.
+// Game actions and state access
+// DOM controller
 
-// I'd investigate that reference first rather than rewriting your methods.
+// Presentation
+// Board rendering
 
-// One final thought
-// Remember your other bug, where certain cells on Player 2's board couldn't be clicked?
+// updateAllyBoard()
 
-// This same mismatch could explain that too, depending on how your UI determines cell availability.
+// updateFoeBoard()
 
-// I'd fix the reference, then test both:
+// updateBoard()
 
-// Whether the AI stops repeating attacks.
+// UI coordination
 
-// Whether Player 2's board becomes clickable in the expected places.
+// updateGame()
 
-// You've done some genuinely good debugging here. You started with a suspicion about stale state and worked your way towards understanding object references and state ownership. That's exactly the kind of reasoning that makes you a better developer.
+// updateGameStatus()
 
-// ***********************************************************
+// Individual status methods
 
-// Great question. And there's a reasonably simple way to handle this without disrupting the rest of your architecture.
+// gameStart()
 
-// I'd suggest separating the AI's identity from the board it needs to consult when choosing attacks.
+// gameEnd()
 
-// At the moment, your Computer constructor receives a Player object:
+// changeTurn()
 
+// deployShips()
 
-// javascript
-// this.computer = new Computer(this.player2);
-// That means this.player inside Computer represents Player 2.
+// updateStatus()
 
-// But there's no rule saying the Computer must use that same reference for every operation.
+// DOM / Browser
 
-// Here's something to consider
-// You could give your Computer access to both players:
+// What the player actually sees and interacts with
+// Implementation priority
+// I'd tackle these in this order:
 
+// Add getGameState() to Controller.
 
-// javascript
-// export class Computer {
-//     constructor (player, opponent) {
-//         this.player = player;
-//         this.opponent = opponent;
-//     }
-// }
-// Then your controller could provide both references:
+// Create your individual status methods.
 
+// Implement updateGameStatus().
 
-// javascript
-// this.computer = new Computer(this.player2, this.player1);
-// Now you have two distinct responsibilities:
+// Remove game-status responsibilities from board-rendering methods.
 
-// this.player: the AI's own player object.
+// Implement updateGame() as your UI coordinator.
 
-// this.opponent: the player whose board the AI needs to attack.
+// Integrate it into successful player and AI actions.
 
-// Your coordinate-generation logic could then consult the opponent's available coordinates.
+// Test starting, normal gameplay, invalid moves and game completion.
 
-// Why I like this approach
-// It preserves the distinction between:
+// One guiding principle throughout: Keep your Controller authoritative over game state, and your DOM controller authoritative over presentation.
 
-// Who the AI is.
-
-// Whose board the AI is attacking.
-
-// It also gives you flexibility if you later introduce a second human player or another AI.
-
-// One thing to think about: Does your Computer class actually need the entire Player object, or does it only need access to certain Player methods?
-
-// That's a useful design question to explore as your project grows.
-
-// I wouldn't refactor everything just yet. Try this separation of responsibilities first and see how naturally it fits into your existing code.
+// That's a clean, maintainable architecture for Battleship. No need to make it more complicated than that.
