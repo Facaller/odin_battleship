@@ -20,6 +20,26 @@ export class Controller {
 // 1.2 - Player attack is stopped, AI attack goes through.
 // 2 - Enemy board is still visible
 
+    getGameState () {
+        return {
+            status: this.gameState.status,
+            player: this.getPlayerString(),
+            winner: this.getWinnerString()
+        };
+    }
+
+    getPlayerString () {
+        if (this.gameState.turn === this.player1) return "Player1";
+        if (this.gameState.turn === this.player2) return "Player2";
+        return null;
+    }
+
+    getWinnerString () {
+        if (this.gameState.winner === this.player1) return "Player1";
+        if (this.gameState.winner === this.player2) return "Player2";
+        return null;
+    }
+
     changeStatus (status) {
         this.gameState.status = status;
     }

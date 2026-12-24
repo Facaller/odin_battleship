@@ -27,16 +27,37 @@ export class Handler {
         this.renderAllyGrid();
         this.renderFoeGrid();
     }
-
-    updateStatus (message) {
+//  add status updates to individual methods where needed
+    updateStatusMessage (message) {
         this.elements.status.textContent = message;
     }
 
 //status & button methods
 
+    updateGameStatus () {
+        const state = this.controller.getGameState();
+
+        switch (state.status) {
+            case "strategy": 
+                this.updateStatusMessage('Prepare for battle!')
+                break;
+            
+            case "playing":
+                this.updateStatusMessage('The battle is underway!')
+                break;
+
+            case "finish":
+                this.updateStatusMessage(`A notable victory for ${state.winner}!`)
+                break;
+
+            default:
+                break;
+        }
+    }
+
     declareWinner (player) {
         if (this.controller.checkWinCondition()) {
-            this.updateStatus(`${player} wins!`);
+            this.updateStatusMessage(`${player} wins!`);
         }
     }
 
@@ -44,10 +65,10 @@ export class Handler {
         const gameStart = this.controller.startGame();
 
         if (!gameStart) {
-            this.updateStatus('Deploy all ships');
+            this.updateStatusMessage('Deploy all ships');
             return;
         } else {
-            this.updateStatus('Prepare for battle!');
+            this.updateStatusMessage('Prepare for battle!');
         }
     }
 
@@ -59,10 +80,10 @@ export class Handler {
         const aiToggle = this.controller.toggleBattleAi();
 
         if (!aiToggle) {
-            this.updateStatus('Battle is already underway')
+            this.updateStatusMessage('Battle is already underway')
             return;
         } else {
-            this.updateStatus('An artificial mind can be a formidable opponent');
+            this.updateStatusMessage('An artificial mind can be a formidable opponent');
         }
     }
 
@@ -70,22 +91,22 @@ export class Handler {
         const randomDeployment = this.controller.createPlayerFleet();
 
         if (!randomDeployment) {
-            this.updateStatus('The time for strategy has passed');
+            this.updateStatusMessage('The time for strategy has passed');
             return;
-        } else {
-            this.updateAllyBoard();
-            this.updateFoeBoard();
-            this.updateStatus('Fleet deployed');
         }
+        
+        this.updateAllyBoard();
+        this.updateFoeBoard();
+        this.updateStatusMessage('Fleet deployed');
     }
 
     toggleOrientation () {
         const success = this.controller.toggleOrientation();
 
         if (!success) {
-            this.updateStatus('The time for strategy has passed');
+            this.updateStatusMessage('The time for strategy has passed');
         } else {
-            this.updateStatus('Strategic placement confirmed');
+            this.updateStatusMessage('Strategic placement confirmed');
         }
     }
 
@@ -145,7 +166,6 @@ export class Handler {
         const allyBoard = this.elements.allyBoard;
 
         this.updateBoard(allyGrid, allyBoard);
-        this.declareWinner('Foe');
     }
 
     updateFoeBoard () {
@@ -153,7 +173,6 @@ export class Handler {
         const foeBoard = this.elements.foeBoard;
 
         this.updateBoard(foeGrid, foeBoard);
-        this.declareWinner('Ally');
     }
 
 // events
