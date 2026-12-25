@@ -55,13 +55,7 @@ export class Handler {
         }
     }
 
-    declareWinner (player) {
-        if (this.controller.checkWinCondition()) {
-            this.updateStatusMessage(`${player} wins!`);
-        }
-    }
-
-    gameStart () {
+    gameStartStatus () {
         const gameStart = this.controller.startGame();
 
         if (!gameStart) {
@@ -95,9 +89,7 @@ export class Handler {
             return;
         }
         
-        this.updateAllyBoard();
-        this.updateFoeBoard();
-        this.updateStatusMessage('Fleet deployed');
+        this.updateGame();
     }
 
     toggleOrientation () {
@@ -161,6 +153,16 @@ export class Handler {
         cellElement.classList.toggle('miss', cell.miss);
     }
 
+    updateHitCell (cellElement, cell) {
+        cellElement.classList.toggle('hit', cell.hit);
+        this.updateStatusMessage('A fine shot');
+    }
+
+    updateMissCell (cellElement, cell) {
+        cellElement.classList.toggle('miss', cell.miss);
+        this.updateStatusMessage('Close, but no cigar');
+    }
+
     updateAllyBoard () {
         const allyGrid  = this.controller.getPlayerOneGrid();
         const allyBoard = this.elements.allyBoard;
@@ -175,12 +177,18 @@ export class Handler {
         this.updateBoard(foeGrid, foeBoard);
     }
 
+    updateGame () {
+        this.updateAllyBoard();
+        this.updateFoeBoard();
+        this.updateGameStatus();
+    }
+
 // events
 
     bindButtonEvents () {
         const start = this.elements.startBtn;
         start.addEventListener('click', () => {
-            this.gameStart();
+            this.gameStartStatus();
         });
 
         const reset = this.elements.resetBtn;
@@ -229,21 +237,26 @@ export class Handler {
             }
         });
     }
-
+//  use game state method to get the game state, then customise 
+//  message based on the state of the game
     handleAllyBoardClicks (x, y) {
         const result = this.controller.handleAllyBoardClicks(x, y);
-        if (!result) return;
+        if (!result) {
+            this.updateStatusMessage('Friendly fire is not allowed');
+            return;
+        }
 
-        this.updateAllyBoard();
-        this.updateFoeBoard();
+        this.updateGame();
     }
 
     handleFoeBoardClicks (x, y) {
         const result = this.controller.handleFoeBoardClicks(x, y);
-        if (!result) return;
+        if (!result) {
+            this.updateStatusMessage('No fraternizing with the enemy');
+            return;
+        }
 
-        this.updateAllyBoard();
-        this.updateFoeBoard();
+        this.updateGame();
     }
 }
 
