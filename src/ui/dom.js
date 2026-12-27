@@ -33,7 +33,7 @@ export class Handler {
         this.elements.status.textContent = message;
     }
 
-//status & button methods
+//status & message update methods
     checkGameStatusChange () {
         const currentStatus = this.controller.getGameState().status;
 
@@ -62,6 +62,44 @@ export class Handler {
             default:
                 break;
         }
+    }
+//  start here. Fix message conditions for hit and miss
+    hitOnAllyBoardMessage () {
+        const state = this.controller.getGameState();
+        if (state.status === "playing" && state.player === "Player2") {
+            this.updateStatusMessage('Right in the kisser.');
+        }
+    }
+
+    missOnAllyBoardMessage () {
+        const state = this.controller.getGameState();
+        if (state.status === "playing" && state.player === "Player2") {
+            this.updateStatusMessage('Just whizzed by.');
+        } 
+    }
+
+    hitOnFoeBoardMessage () {
+        const state = this.controller.getGameState();
+        if (state.status === "playing" && state.player === "Player1") {
+            this.updateStatusMessage('A fine shot.');
+        }
+    }
+
+    missOnFoeBoardMessage () {
+        const state = this.controller.getGameState();
+        if (state.status === "playing" && state.player === "Player1") {
+            this.updateStatusMessage('Close, but no cigar.');
+        }
+    }
+
+    attackMissMessage () {
+        this.missOnAllyBoardMessage();
+        this.missOnFoeBoardMessage();
+    }
+
+    attackHitMessage () {
+        this.hitOnAllyBoardMessage();
+        this.hitOnFoeBoardMessage();
     }
 
     invalidAllyBoardMessage () {
@@ -200,18 +238,18 @@ export class Handler {
 
     updateCell (cellElement, cell) {
         cellElement.classList.toggle('ship', cell.ship);
-        cellElement.classList.toggle('hit', cell.hit);
-        cellElement.classList.toggle('miss', cell.miss);
+        this.updateCellHit(cellElement, cell);
+        this.updateCellMiss(cellElement, cell);
     }
 
-    updateHitCell (cellElement, cell) {
+    updateCellHit (cellElement, cell) {
         cellElement.classList.toggle('hit', cell.hit);
-        this.updateStatusMessage('A fine shot');
+        this.attackHitMessage();
     }
 
-    updateMissCell (cellElement, cell) {
+    updateCellMiss (cellElement, cell) {
         cellElement.classList.toggle('miss', cell.miss);
-        this.updateStatusMessage('Close, but no cigar');
+        this.attackMissMessage();
     }
 
     updateAllyBoard () {
