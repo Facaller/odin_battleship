@@ -64,42 +64,54 @@ export class Handler {
         }
     }
 //  start here. Fix message conditions for hit and miss
-    hitOnAllyBoardMessage () {
+    hitOnAllyBoardMessage (cell, x ,y) {
         const state = this.controller.getGameState();
-        if (state.status === "playing" && state.player === "Player2") {
+        if (state.status !== "playing" && state.player !== "Player2") return; 
+            
+        if (cell[x][y].contains('hit')) {
+            console.log('Hit on Ally board');
             this.updateStatusMessage('Right in the kisser.');
         }
     }
 
-    missOnAllyBoardMessage () {
+    missOnAllyBoardMessage (cell, x ,y) {
         const state = this.controller.getGameState();
-        if (state.status === "playing" && state.player === "Player2") {
+        if (state.status !== "playing" && state.player !== "Player2") return; 
+        
+        if (cell[x][y].contains('miss')) {
+            console.log('Miss on Ally board');
             this.updateStatusMessage('Just whizzed by.');
         } 
     }
 
-    hitOnFoeBoardMessage () {
+    hitOnFoeBoardMessage (cell, x ,y) {
         const state = this.controller.getGameState();
-        if (state.status === "playing" && state.player === "Player1") {
+        if (state.status !== "playing" && state.player !== "Player1") return;
+        
+        if (cell[x][y].contains('hit')) {
+            console.log('Hit on Foe board');
             this.updateStatusMessage('A fine shot.');
         }
     }
 
-    missOnFoeBoardMessage () {
+    missOnFoeBoardMessage (cell, x ,y) {
         const state = this.controller.getGameState();
-        if (state.status === "playing" && state.player === "Player1") {
+        if (state.status !== "playing" && state.player !== "Player1") return;
+            
+        if (cell[x][y].contains('miss')) {
+            console.log('Miss on Foe board');
             this.updateStatusMessage('Close, but no cigar.');
         }
     }
 
-    attackMissMessage () {
-        this.missOnAllyBoardMessage();
-        this.missOnFoeBoardMessage();
+    attackMissMessage (cell, x ,y) {
+        this.missOnAllyBoardMessage(cell, x ,y);
+        this.missOnFoeBoardMessage(cell, x ,y);
     }
 
-    attackHitMessage () {
-        this.hitOnAllyBoardMessage();
-        this.hitOnFoeBoardMessage();
+    attackHitMessage (cell, x ,y) {
+        this.hitOnAllyBoardMessage(cell, x ,y);
+        this.hitOnFoeBoardMessage(cell, x ,y);
     }
 
     invalidAllyBoardMessage () {
@@ -238,18 +250,8 @@ export class Handler {
 
     updateCell (cellElement, cell) {
         cellElement.classList.toggle('ship', cell.ship);
-        this.updateCellHit(cellElement, cell);
-        this.updateCellMiss(cellElement, cell);
-    }
-
-    updateCellHit (cellElement, cell) {
         cellElement.classList.toggle('hit', cell.hit);
-        this.attackHitMessage();
-    }
-
-    updateCellMiss (cellElement, cell) {
         cellElement.classList.toggle('miss', cell.miss);
-        this.attackMissMessage();
     }
 
     updateAllyBoard () {
@@ -300,7 +302,8 @@ export class Handler {
             this.toggleOrientation();
         });
     }
-
+// start here I guess. Console errors, but basic idea to access the cell and check
+// if it contains the required classes before showing the message
     bindBoardEvents () {
         const allyBoard = this.elements.allyBoard;
         allyBoard.addEventListener('click', (e) => {
@@ -311,6 +314,8 @@ export class Handler {
                 const y = Number(cell.dataset.col);
 
                 this.handleAllyBoardClicks (x, y);
+                this.attackHitMessage(cell, x ,y);
+                this.attackMissMessage(cell, x ,y);
             }
         });
 
@@ -323,6 +328,8 @@ export class Handler {
                 const y = Number(cell.dataset.col);
                 
                 this.handleFoeBoardClicks (x, y);
+                this.attackHitMessage(cell, x ,y);
+                this.attackMissMessage(cell, x ,y);
             }
         });
     }
@@ -345,5 +352,6 @@ export class Handler {
         }
 
         this.updateGame();
+        this.hitOnFoeBoardMessage();
     }
 }
