@@ -208,3 +208,136 @@ export class Controller {
         return false;
     }
 }
+
+// 1. Change the responsibility of receiveAttack()
+// Currently, your method does two things:
+
+// Validates whether an attack can take place.
+
+// Executes the attack.
+
+// It then returns true regardless of whether the attack hit or missed.
+
+// I'd keep both responsibilities but make the return value more descriptive.
+
+// Think about the possible outcomes:
+
+// Situation
+
+// Current return
+
+// Suggested return
+
+// Invalid coordinates
+
+// false
+
+// false
+
+// Previously attacked cell
+
+// false
+
+// false
+
+// Empty cell
+
+// true
+
+// "miss"
+
+// Cell containing ship
+
+// true
+
+// "hit"
+
+// This is a relatively small change, but it gives the rest of your application much more information.
+
+// 2. Let the controller pass that information onwards
+// Your playTurn() currently receives a boolean from opponent.receiveAttack().
+
+// Instead, imagine it receiving "hit" or "miss".
+
+// The controller can then:
+
+// Check whether the attack was valid.
+
+// Check the win condition.
+
+// Advance the turn.
+
+// Trigger the AI if necessary.
+
+// Return the attack outcome to the view.
+
+// One thing to be careful about: your current if (this.checkWinCondition()) return; returns undefined.
+
+// If you start returning descriptive outcomes, you'll want to account for the winning condition rather than accidentally losing the attack result.
+
+// 3. Keep the view relatively simple
+// Your existing view method:
+
+
+// javascript
+// handleFoeBoardClicks (x, y) {
+//     const result = this.controller.handleFoeBoardClicks(x, y);
+//     if (!result) {
+//         this.invalidFoeBoardMessage();
+//         return;
+//     }
+
+//     this.updateGame();
+// }
+// Would conceptually become responsible for interpreting the outcome.
+
+// For example:
+
+// Invalid result → invalidFoeBoardMessage()
+
+// Hit result → hitMessage()
+
+// Miss result → missMessage()
+
+// Then continue with your normal board update.
+
+// Notice that the view doesn't need to know anything about ship, hit, or miss properties. It simply responds to the information returned by the controller.
+
+// 4. One architectural consideration: Winning attacks
+// There's one detail worth thinking about.
+
+// Imagine the player attacks the final remaining ship cell.
+
+// Your controller processes the attack, identifies that the game has been won, and changes the game state to "finish".
+
+// You still want the view to know that the attack was a hit.
+
+// This is why I'd favour returning an object over a simple string.
+
+// For example, your controller could eventually return something conceptually like:
+
+
+// javascript
+// {
+//     valid: true,
+//     outcome: 'hit',
+//     gameFinished: true
+// }
+// This gives the view enough information to handle both messages appropriately.
+
+// You could even introduce "sunk" as another outcome later.
+
+// My suggested direction
+// I'd make the changes in this order:
+
+// Adjust receiveAttack() so it returns the attack outcome.
+
+// Adjust playTurn() so it preserves and returns that outcome.
+
+// Make sure the controller's public click-handling method passes the result onwards.
+
+// Adjust your view's handleFoeBoardClicks() to interpret the result.
+
+// Leave updateBoard() and updateCell() exactly as they are.
+
+// The biggest takeaway: Your Gameboard knows what happened, your Controller knows what it means for the game, and your View knows how to communicate it to the player.

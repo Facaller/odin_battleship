@@ -314,8 +314,6 @@ export class Handler {
                 const y = Number(cell.dataset.col);
 
                 this.handleAllyBoardClicks (x, y);
-                this.attackHitMessage(cell, x ,y);
-                this.attackMissMessage(cell, x ,y);
             }
         });
 
@@ -328,8 +326,6 @@ export class Handler {
                 const y = Number(cell.dataset.col);
                 
                 this.handleFoeBoardClicks (x, y);
-                this.attackHitMessage(cell, x ,y);
-                this.attackMissMessage(cell, x ,y);
             }
         });
     }
@@ -352,6 +348,5 @@ export class Handler {
         }
 
         this.updateGame();
-        this.hitOnFoeBoardMessage();
     }
 }
