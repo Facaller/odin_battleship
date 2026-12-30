@@ -159,7 +159,7 @@ export class Controller {
         return this.player1.isFleetReady() &&
                 this.player2.isFleetReady();
     }
-
+// start here, we returned an object now we need to use it properly
     playTurn (x, y) {
         if (this.gameState.status !== "playing") return false;
 

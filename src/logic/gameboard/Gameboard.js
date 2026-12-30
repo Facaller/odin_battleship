@@ -179,20 +179,37 @@ export class GameBoard {
         
         return false;
     }
-
+// adjust downstream according since everything will be broken now
     receiveAttack (x, y) {
-        if (!this.validateCoords(x, y)) return false;
-        if (!this.validateCoordAction(x, y)) return false;
+        if (!this.validateCoords(x, y)) 
+            return {
+                valid: false,
+                outcome: null
+            };
+
+        if (!this.validateCoordAction(x, y)) 
+            return {
+                valid: false,
+                outcome: null
+            };
         
         if (this.grid[x][y].ship === null) {
             this.missedAttack(x, y)
+            
+            return {
+                valid: true,
+                outcome: 'miss'
+            };
         } else {
             this.grid[x][y].hit = true;
             this.grid[x][y].ship.isHit();
             this.grid[x][y].ship.isSunk();
-        }
 
-        return true;
+            return {
+                valid: true,
+                outcome: 'hit'
+            };
+        }
     }
 
     missedAttack (x, y) {

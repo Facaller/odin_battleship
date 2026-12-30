@@ -37,8 +37,6 @@ export class Player {
     }
 
     receiveAttack (x, y) {
-        if (this.board.receiveAttack(x, y)) return true;
-        
-        return false;
+        return this.board.receiveAttack(x, y);
     }
 }
