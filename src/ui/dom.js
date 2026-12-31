@@ -64,54 +64,42 @@ export class Handler {
         }
     }
 //  start here. Fix message conditions for hit and miss
-    hitOnAllyBoardMessage (cell, x ,y) {
-        const state = this.controller.getGameState();
-        if (state.status !== "playing" && state.player !== "Player2") return; 
-            
-        if (cell[x][y].contains('hit')) {
-            console.log('Hit on Ally board');
-            this.updateStatusMessage('Right in the kisser.');
-        }
-    }
-
-    missOnAllyBoardMessage (cell, x ,y) {
+    hitOnAllyBoardMessage () {
         const state = this.controller.getGameState();
         if (state.status !== "playing" && state.player !== "Player2") return; 
         
-        if (cell[x][y].contains('miss')) {
-            console.log('Miss on Ally board');
-            this.updateStatusMessage('Just whizzed by.');
-        } 
+        this.updateStatusMessage('Right in the kisser.');
     }
 
-    hitOnFoeBoardMessage (cell, x ,y) {
+    missOnAllyBoardMessage () {
+        const state = this.controller.getGameState();
+        if (state.status !== "playing" && state.player !== "Player2") return; 
+        
+        this.updateStatusMessage('Just whizzed by.');
+    }
+
+    hitOnFoeBoardMessage () {
         const state = this.controller.getGameState();
         if (state.status !== "playing" && state.player !== "Player1") return;
         
-        if (cell[x][y].contains('hit')) {
-            console.log('Hit on Foe board');
-            this.updateStatusMessage('A fine shot.');
-        }
+        this.updateStatusMessage('A fine shot.');
     }
 
-    missOnFoeBoardMessage (cell, x ,y) {
+    missOnFoeBoardMessage () {
         const state = this.controller.getGameState();
         if (state.status !== "playing" && state.player !== "Player1") return;
-            
-        if (cell[x][y].contains('miss')) {
-            console.log('Miss on Foe board');
-            this.updateStatusMessage('Close, but no cigar.');
-        }
+        
+        this.updateStatusMessage('Close, but no cigar.');
     }
 
-    attackMissMessage (cell, x ,y) {
-        this.missOnAllyBoardMessage(cell, x ,y);
-        this.missOnFoeBoardMessage(cell, x ,y);
+    attackMissMessage () {
+        this.missOnAllyBoardMessage();
+        this.missOnFoeBoardMessage();
     }
 
-    attackHitMessage (cell, x ,y) {
-        this.hitOnAllyBoardMessage(cell, x ,y);
-        this.hitOnFoeBoardMessage(cell, x ,y);
+    attackHitMessage () {
+        this.hitOnAllyBoardMessage();
+        this.hitOnFoeBoardMessage();
     }
 
     invalidAllyBoardMessage () {
@@ -332,7 +320,7 @@ export class Handler {
 
     handleAllyBoardClicks (x, y) {
         const result = this.controller.handleAllyBoardClicks(x, y);
-        if (!result) {
+        if (!result.valid) {
             this.invalidAllyBoardMessage();
             return;
         }
@@ -342,11 +330,13 @@ export class Handler {
 
     handleFoeBoardClicks (x, y) {
         const result = this.controller.handleFoeBoardClicks(x, y);
-        if (!result) {
+        if (!result.valid) {
             this.invalidFoeBoardMessage();
             return;
         }
 
+        if (result.outcome === 'miss') this.attackMissMessage();
+        if (result.outcome === 'hit') this.attackHitMessage();
         this.updateGame();
     }
 }

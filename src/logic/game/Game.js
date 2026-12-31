@@ -159,27 +159,34 @@ export class Controller {
         return this.player1.isFleetReady() &&
                 this.player2.isFleetReady();
     }
-// start here, we returned an object now we need to use it properly
+//  START HERE ************************************
+//  we returned an object from the Gameboard instead of a bool for receiveAttack
+//  Now restructuring methods to account for this
+//  Turns a wobbly as a result. 
+//  Start with allowing all code in playTurn to run but still return data correctly
+//  AI Turn is not being played, might as well be first fix
     playTurn (x, y) {
         if (this.gameState.status !== "playing") return false;
 
         const opponent = this.getOpponent(this.gameState.turn);
+        const attack = opponent.receiveAttack(x, y);
 
-        if (!opponent.receiveAttack(x, y)) {
-            return false;
-        } else {
-            console.log('playTurn for Player')
-            console.log(`x = ${x} y = ${y}`);
+        if (!attack.valid) return attack;
+        console.log('playTurn for Player')
+        console.log(`x = ${x} y = ${y}`);
+        if (attack.outcome === 'miss') return attack;
+        
+        if (attack.outcome === 'hit') {
             if (this.checkWinCondition()) return;
-            
-            this.nextTurn();
-            
-            if (this.gameState.enableAi === true) {
-                this.playAiTurn();
-            }
         }
         
-        return true;
+        this.nextTurn();
+        
+        if (this.gameState.enableAi === true) {
+            this.playAiTurn();
+        }
+        
+        return attack;
     }
 
     playAiTurn () {
@@ -187,16 +194,19 @@ export class Controller {
         
         const opponent = this.getOpponent(this.gameState.turn);
         const [a, b] = this.computer.generateCoords();
+        const attack = opponent.receiveAttack(a, b)
         
-        if (!opponent.receiveAttack(a, b)) {
-            return false;
-        } else {
-            console.log('playTurn for AI');
-            console.log(`x = ${a} y = ${b}`);
+        if (!attack.valid) return attack;
+        console.log('playTurn for AI');
+        console.log(`x = ${a} y = ${b}`);
+        if (attack.outcome === 'miss') return attack;
+
+        if (attack.outcome === 'hit') {
             if (this.checkWinCondition()) return;
-            
-            this.nextTurn();
-        }    
+        }
+        
+        this.nextTurn();
+        return attack;
     }
 
     checkWinCondition () {
